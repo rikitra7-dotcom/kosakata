@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK Survival - Quiz & Study</title>
+    <style>
+        :root {
+            --primary: #0ca678;
+            --primary-hover: #099268;
+            --bg: #f1f3f5;
+            --card-bg: #ffffff;
+            --text-dark: #1c7ed6;
+            --text-main: #212529;
+            --light-gray: #adb5bd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ebfbee;
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation Simulation */
+        .nav-tabs {
+            display: flex;
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            gap: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #495057;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Quiz Card Container */
+        .quiz-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            padding: 35px 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            box-sizing: border-box;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progres-text {
+            color: #20c997;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .counter-text {
+            font-weight: 700;
+            color: #495057;
+        }
+
+        /* Main Question Area (Indonesian Meaning replacing Hanzi) */
+        .indonesia-display {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #2b2d42;
+            text-align: center;
+            margin: 40px 0;
+            word-wrap: break-word;
+        }
+
+        /* Input Styles */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #495057;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            box-sizing: border-box;
+            background-color: #f8f9fa;
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+        }
+
+        /* Status Colors for Inputs */
+        .input-field.correct {
+            border-color: #2b8a3e;
+            background-color: #ebfbee;
+            color: #2b8a3e;
+        }
+
+        .input-field.wrong {
+            border-color: #c92a2a;
+            background-color: #fff5f5;
+            color: #c92a2a;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .hint-text {
+            font-size: 0.85rem;
+            color: #868e96;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Atas Mirip Screenshot -->
+    <div class="nav-tabs">
+        <div class="tab">Flashcard</div>
+        <div class="tab active">Quiz</div>
+        <div class="tab">Hardcore</div>
+        <div class="tab">Blind</div>
+    </div>
+
+    <!-- Kontainer Utama -->
+    <div class="quiz-card">
+        <div class="card-header">
+            <span class="progres-text">PROGRES</span>
+            <span class="counter-text" id="counter">1 / 100</span>
+        </div>
+
+        <!-- Arti Indonesia di tengah menggantikan Aksara Hanzi -->
+        <div class="indonesia-display" id="indonesia-word">Asmara</div>
+        
+        <!-- Kolom Input Pinyin -->
+        <div class="input-group">
+            <label class="input-label">Pinyin (Nada Tepat: à í ǒ ū)</label>
+            <input type="text" class="input-field" id="pinyin-input" placeholder="Contoh: ài qíng" autocomplete="off">
+        </div>
+
+        <!-- Tombol Periksa Jawaban -->
+        <button class="submit-btn" id="action-btn" onclick="checkAnswer()">Periksa Jawaban</button>
+        
+        <!-- Keterangan Koreksi Jawaban -->
+        <div class="hint-text" id="feedback-hint"></div>
+    </div>
+
+    <script>
+        // Data kosakata 1-100 dari foto WhatsApp Image 2026-06-14 at 12.58.11.jpeg
+        const vocabData = [
+            { no: 1, pinyin: "ài qíng", id: "Asmara" },
+            { no: 2, pinyin: "ài hào", id: "Hobi" },
+            { no: 3, pinyin: "bàn yè", id: "Dini hari" },
+            { no: 4, pinyin: "bàn xiǎo shí", id: "Setengah jam" },
+            { no: 5, pinyin: "bìng rén", id: "Pasien" },
+            { no: 6, pinyin: "bìng qíng", id: "Sakit Perasaan" },
+            { no: 7, pinyin: "bìng dú", id: "Virus" },
+            { no: 8, pinyin: "cài dān", id: "Menu" },
+            { no: 9, pinyin: "cài dāo", id: "Pisau dapur" },
+            { no: 10, pinyin: "chá yè", id: "Daun teh" },
+            { no: 11, pinyin: "pào chá", id: "Seduh teh" },
+            { no: 12, pinyin: "chē fū", id: "Sopir" },
+            { no: 13, pinyin: "chī yào", id: "Minum obat" },
+            { no: 14, pinyin: "diǎn míng", id: "Absensi" },
+            { no: 15, pinyin: "diǎn tóu", id: "Ngangguk kpl" },
+            { no: 16, pinyin: "diǎn huǒ", id: "Nyala api, start" },
+            { no: 17, pinyin: "diǎn xin", id: "Snack" },
+            { no: 18, pinyin: "diàn tī", id: "Lift" },
+            { no: 19, pinyin: "diàn chí", id: "Baterai" },
+            { no: 20, pinyin: "duì dài", id: "Terhadap" },
+            { no: 21, pinyin: "duì shǒu", id: "Saingan (lawan)" },
+            { no: 22, pinyin: "duì huà", id: "Dialog" },
+            { no: 23, pinyin: "duō shù", id: "Total" },
+            { no: 24, pinyin: "fáng zi", id: "Rumah" },
+            { no: 25, pinyin: "fēi cháng", id: "Sangat sangat" },
+            { no: 26, pinyin: "fēi fǎ", id: "Ilegal" },
+            { no: 27, pinyin: "fēn xiǎng", id: "Membagi" },
+            { no: 28, pinyin: "fēn bié", id: "Perbedaan" },
+            { no: 29, pinyin: "fēn shǒu", id: "Putus cinta" },
+            { no: 30, pinyin: "fēn kāi", id: "Lepas" },
+            { no: 31, pinyin: "fēn lèi", id: "Beda jenis" },
+            { no: 32, pinyin: "fēn míng", id: "Keterangan" },
+            { no: 33, pinyin: "gǎo shǒu", id: "Orang ahli" },
+            { no: 34, pinyin: "gāo dù", id: "Ketinggian" },
+            { no: 35, pinyin: "gāo jí", id: "Kelas tinggi, vip" },
+            { no: 36, pinyin: "gāo zhōng", id: "SMA" },
+            { no: 37, pinyin: "gē shēng", id: "Penyanyi" },
+            { no: 38, pinyin: "gē xīng", id: "Artis nyanyi" },
+            { no: 39, pinyin: "gōng bù", id: "Pengumuman" },
+            { no: 40, pinyin: "gōng píng", id: "Adil" },
+            { no: 41, pinyin: "gōng zǐ", id: "Tuan muda" },
+            { no: 42, pinyin: "gōng zī", id: "Gaji" },
+            { no: 43, pinyin: "gōng jù", id: "Peralatan kerja" },
+            { no: 44, pinyin: "gōng chǎng", id: "Gudang" },
+            { no: 45, pinyin: "gōng rén", id: "Pekerja" },
+            { no: 46, pinyin: "guì rén", id: "Tuan penolong" },
+            { no: 47, pinyin: "guì bīn", id: "Tamu terhormat" },
+            { no: 48, pinyin: "guì fēi", id: "Selir" },
+            { no: 49, pinyin: "guó jiā", id: "Negara" },
+            { no: 50, pinyin: "guó jì", id: "Internasional" },
+            { no: 51, pinyin: "hàn jiān", id: "Pengkhianat - cina" },
+            { no: 52, pinyin: "hǎo hǎo", id: "Baik - baik" },
+            { no: 53, pinyin: "Hǎo xiàng", id: "Seperti" },
+            { no: 54, pinyin: "hào qí", id: "Penasaran" },
+            { no: 55, pinyin: "hé píng", id: "Tentram" },
+            { no: 56, pinyin: "hé xié", id: "Harmonis" },
+            { no: 57, pinyin: "hòu lái", id: "Kemudian" },
+            { no: 58, pinyin: "hòu huǐ", id: "Menyesal" },
+            { no: 59, pinyin: "hào mǎ", id: "Nomor" },
+            { no: 60, pinyin: "hòu tiān", id: "Lusa" },
+            { no: 61, pinyin: "hòu dài", id: "Generasi" },
+            { no: 62, pinyin: "hòu shì", id: "Keturunan" },
+            { no: 63, pinyin: "hòu rén", id: "Keturunan" },
+            { no: 64, pinyin: "huí dá", id: "Menjawab" },
+            { no: 65, pinyin: "huí lái", id: "Kembali" },
+            { no: 66, pinyin: "huí jiā", id: "Pulang rumah" },
+            { no: 67, pinyin: "huí yì", id: "Memori ingat" },
+            { no: 68, pinyin: "huí fù", id: "Pulih" },
+            { no: 69, pinyin: "huí tóu", id: "Sadar- berbuat" },
+            { no: 70, pinyin: "huí bì", id: "Menghindari" },
+            { no: 71, pinyin: "huǒ guō", id: "Hotpot" },
+            { no: 72, pinyin: "huǒ huā", id: "Petasan" },
+            { no: 73, pinyin: "huǒ shāo", id: "Kebakaran" },
+            { no: 74, pinyin: "huǒ tuǐ", id: "Ham" },
+            { no: 75, pinyin: "jī ròu", id: "Daging ayam" },
+            { no: 76, pinyin: "jī chì", id: "Sayap ayam" },
+            { no: 77, pinyin: "jǐ hū", id: "Hampir" },
+            { no: 78, pinyin: "jiā tíng", id: "Keluarga" },
+            { no: 79, pinyin: "jiā cháng", id: "Kepala keluarga" },
+            { no: 80, pinyin: "jiā xiāng", id: "Kampung halaman" },
+            { no: 81, pinyin: "jiǎo pí", id: "Kulit pangsit" },
+            { no: 82, pinyin: "jiào zuò", id: "Disebut" },
+            { no: 83, pinyin: "jiào xǐng", id: "Membangunkan" },
+            { no: 84, pinyin: "kāi shǐ", id: "Mulai" },
+            { no: 85", pinyin: "kāi xīn", id: "Sukacita" },
+            { no: 86, pinyin: "kāi lǎng", id: "Lapang dada" },
+            { no: 87, pinyin: "kàn fǎ", id: "Pandangan" },
+            { no: 88, pinyin: "kàn wán", id: "Selesai lihat" },
+            { no: 89, pinyin: "kàn dào", id: "Terlihat" },
+            { no: 90, pinyin: "kě yǐ", id: "Boleh" },
+            { no: 91, pinyin: "kě néng", id: "Mungkin" },
+            { no: 92, pinyin: "kě shì", id: "Tetapi" },
+            { no: 93, pinyin: "kě ài", id: "Lucu - Yōu mò" },
+            { no: 94, pinyin: "kě pà", id: "Menakutkan" },
+            { no: 95, pinyin: "kě lián", id: "Menyedihkan" },
+            { no: 96, pinyin: "kè chéng", id: "Pelajaran khusus" },
+            { no: 97, pinyin: "kè běn", id: "Buku pelajaran" },
+            { no: 98, pinyin: "kǒu wèi", id: "Selera" },
+            { no: 99", pinyin: "kǒu dai", id: "Saku" },
+            { no: 100, pinyin: "kǒu yǔ", id: "Bahasa lisan" }
+        ];
+
+        let currentIndex = 0;
+        let isChecked = false;
+
+        const counterEl = document.getElementById('counter');
+        const indonesiaWordEl = document.getElementById('indonesia-word');
+        const pinyinInputEl = document.getElementById('pinyin-input');
+        const actionBtnEl = document.getElementById('action-btn');
+        const feedbackHintEl = document.getElementById('feedback-hint');
+
+        function loadQuestion() {
+            const currentItem = vocabData[currentIndex];
+            
+            // Set teks progres dan pertanyaan b indo
+            counterEl.textContent = `${currentIndex + 1} / ${vocabData.length}`;
+            indonesiaWordEl.textContent = currentItem.id;
+            
+            // Reset input kolom
+            pinyinInputEl.value = "";
+            pinyinInputEl.className = "input-field";
+            pinyinInputEl.disabled = false;
+            
+            // Reset tombol & hint
+            actionBtnEl.textContent = "Periksa Jawaban";
+            feedbackHintEl.textContent = "";
+            isChecked = false;
+        }
+
+        function checkAnswer() {
+            const currentItem = vocabData[currentIndex];
+            
+            if (!isChecked) {
+                // Proses Pengecekan
+                const userPinyin = pinyinInputEl.value.trim().toLowerCase();
+                const correctPinyin = currentItem.pinyin.toLowerCase();
+
+                pinyinInputEl.disabled = true;
+
+                if (userPinyin === correctPinyin) {
+                    pinyinInputEl.classList.add('correct');
+                    feedbackHintEl.innerHTML = "<span style='color: #2b8a3e; font-weight: bold;'>🎉 Benar!</span>";
+                } else {
+                    pinyinInputEl.classList.add('wrong');
+                    feedbackHintEl.innerHTML = `<span style='color: #c92a2a; font-weight: bold;'>❌ Salah!</span> Jawaban benar: <strong>${currentItem.pinyin}</strong>`;
+                }
+
+                actionBtnEl.textContent = "Selanjutnya";
+                isChecked = true;
+            } else {
+                // Pindah ke soal berikutnya
+                if (currentIndex < vocabData.length - 1) {
+                    currentIndex++;
+                    loadQuestion();
+                } else {
+                    alert("Hebat! Kamu telah menyelesaikan semua kosakata 1-100!");
+                    currentIndex = 0;
+                    loadQuestion();
+                }
+            }
+        }
+
+        // Jalankan pas pertama kali dibuka
+        loadQuestion();
+
+        // Support enter key buat submit
+        pinyinInputEl.addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
